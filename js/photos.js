@@ -45,6 +45,13 @@ export async function removePhotos(paths) {
   }
 }
 
+// 공룡 사진: 몇 장까지 (장수를 정하기 전에 만든 템플릿은 4장)
+export const dinoMax = (c) => Math.max(1, Math.min(6, Number(c && c.max) || 4));
+// 학생이 ×로 뺀 사진 (공룡 앱에 다녀와도 기억해요)
+const dropKey = (aid) => 'damoa-drop-' + aid;
+export function droppedOf(aid) { try { return JSON.parse(localStorage.getItem(dropKey(aid)) || '[]'); } catch (_) { return []; } }
+export function dropPhoto(aid, path) { try { localStorage.setItem(dropKey(aid), JSON.stringify([...droppedOf(aid), path])); } catch (_) {} }
+
 // 사진 주소: 한꺼번에 물어보고 50분 동안 다시 써요 (분할 보기에 24장이 떠도 한 번만)
 const cache = new Map();   // path → { t, p }
 let waiting = null;

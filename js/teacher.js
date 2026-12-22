@@ -1,13 +1,13 @@
 // 다모아 선생님 PC
-import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221850';
-import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221850';
-import { setupPhotos } from './photos.js?v=202612221850';
-import { cleanUrl } from './w/link.js?v=202612221850';
-import { cleanKey, syncText } from './w/index.js?v=202612221850';
-import { openQuick } from './quick.js?v=202612221850';
-import { initPortfolio } from './portfolio.js?v=202612221850';
-import { openLibrary } from './library.js?v=202612221850';
-import { qrcode } from '../vendor/qrcode.mjs?v=202612221850';
+import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221932';
+import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221932';
+import { setupPhotos } from './photos.js?v=202612221932';
+import { cleanUrl } from './w/link.js?v=202612221932';
+import { cleanKey, syncText } from './w/index.js?v=202612221932';
+import { openQuick } from './quick.js?v=202612221932';
+import { initPortfolio } from './portfolio.js?v=202612221932';
+import { openLibrary } from './library.js?v=202612221932';
+import { qrcode } from '../vendor/qrcode.mjs?v=202612221932';
 
 const sb = makeClient('teacher');
 setupPhotos(sb);
@@ -685,6 +685,12 @@ function editTemplate(t, afterSave) {
   function paintKinds() {
     kinds.forEach((b, i) => b.setAttribute('aria-pressed', kindKeys[i] === pickOf(kind) ? 'true' : 'false'));
     toolBox.hidden = !WIDGETS[kind];
+    // 사진 장수는 놓치기 쉬워서 종류 단추 바로 아래에 보여요
+    const picks = toolBox.parentNode && toolBox.parentNode.querySelector('.kind-picks');
+    if (picks) {
+      if (kind === 'photo' || kind === 'dino') { picks.after(toolBox); requestAnimationFrame(() => toolBox.scrollIntoView({ block: 'nearest' })); }
+      else toolBox.parentNode.appendChild(toolBox);
+    }
     toolPick.hidden = alone(kind);
     shapesBox.hidden = kind !== 'shapes';
     optBox.hidden = kind !== 'choice4';

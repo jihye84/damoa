@@ -1,8 +1,8 @@
 // 사진 올리기: 태블릿이나 휴대폰에 있는 사진을 골라 선생님께 보내요
 // content: { max: 1|2|4 }      answer: { photos: ['수업/학생/파일.jpg', …] }
-import { h, toast } from '../common.js?v=202612221850';
-import { wrap, num } from './base.js?v=202612221850';
-import { canUpload, shrink, uploadPhoto, removePhotos, photoUrl } from '../photos.js?v=202612221850';
+import { h, toast } from '../common.js?v=202612221932';
+import { wrap, num } from './base.js?v=202612221932';
+import { canUpload, shrink, uploadPhoto, removePhotos, photoUrl } from '../photos.js?v=202612221932';
 
 const ICON = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M3.5 18l5.5-5.5 3.5 3.5 3-3 5 5"/></svg>';
 
@@ -11,7 +11,7 @@ export const photo = {
   desc: '태블릿 · 휴대폰 사진 보내기',
   help: () => '사진을 고르고, 다 올라가면 전송을 눌러요',
   mode: '사진 고르는 중',
-  defaults: { max: 1 },
+  defaults: { max: 4 },
   fields: [
     { k: 'max', label: '한 학생이 올릴 수 있는 사진', type: 'select', options: [[1, '1장'], [2, '2장까지'], [4, '4장까지']] },
   ],

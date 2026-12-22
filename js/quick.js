@@ -6,9 +6,9 @@
 //   사진: 우리 가족      → 사진 올리기
 //   공룡 사진            → 공룡과 사진 찍기
 //   그 밖의 글           → 빈 답지
-import { h, $, toast, errMsg, KINDS } from './common.js?v=202612221850';
-import { cleanUrl } from './w/link.js?v=202612221850';
-import { renderSheet, WIDGETS } from './sheet.js?v=202612221850';
+import { h, $, toast, errMsg, KINDS } from './common.js?v=202612221932';
+import { cleanUrl } from './w/link.js?v=202612221932';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612221932';
 
 const eunOf = (t) => { const ch = String(t).trim().slice(-1); if (/[0-9]/.test(ch)) return '013678'.includes(ch) ? '은' : '는'; const k = ch.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 && k % 28 ? '은' : '는'; };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

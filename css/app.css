@@ -403,6 +403,12 @@ button:disabled { cursor: default; }
 .ph-icon svg { display: block; width: 9cqw; height: 9cqw; }
 .ph-n { font-size: 2cqw; font-weight: 700; }
 .dn-pic { width: 22cqw; height: 22cqw; object-fit: contain; pointer-events: none; }
-.wg-dino[data-n="2"] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-.wg-dino[data-n="2"] .ph-add b { font-size: 3cqw; }
+.wg-photo[data-n="5"], .wg-photo[data-n="6"] { grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+.wg-dino.has-add[data-n="3"] .dn-pic, .wg-dino.has-add[data-n="4"] .dn-pic { width: 11cqw; height: 11cqw; }
+.wg-dino.has-add[data-n="5"] .dn-pic, .wg-dino.has-add[data-n="6"] .dn-pic { width: 10cqw; height: 10cqw; }
+.wg-dino.has-add:not([data-n="1"]) .ph-add b { font-size: 3cqw; }
+.wg-dino.has-add[data-n="2"] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .ph-none { display: flex; align-items: center; justify-content: center; font-size: 2.6cqw; color: var(--ink-3); }
+
+/* 템플릿 만들기 왼쪽 칸: 줄어들어 겹치지 않게 */
+.te-form > * { flex: none; }

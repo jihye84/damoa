@@ -1,8 +1,8 @@
 // 다모아 학생 태블릿
-import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221850';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221850';
-import { renderSheet, WIDGETS } from './sheet.js?v=202612221850';
-import { setupPhotos } from './photos.js?v=202612221850';
+import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221932';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221932';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612221932';
+import { setupPhotos, removePhotos } from './photos.js?v=202612221932';
 
 const sb = makeClient('student');
 // 창을 닫는 순간에도 보낼 수 있게 로그인 표를 미리 들고 있어요
@@ -762,6 +762,10 @@ $('#send').addEventListener('click', async () => {
   st.sending = false;
   $('#send').disabled = false;
   if (error) { toast(errMsg(error)); return; }
+  // 고쳐서 다시 냈으면, 이제 답에 없는 예전 사진 파일은 지워요
+  const was = st.mySubs.get(aid);
+  const trash = ((was && was.answer && was.answer.photos) || []).filter((x) => !((data.answer && data.answer.photos) || []).includes(x));
+  if (trash.length) removePhotos(trash).catch(() => {});
   st.mySubs.set(aid, data);
   st.submissionId = data.id;
   try { localStorage.removeItem(draftKey(aid)); } catch (_) {}

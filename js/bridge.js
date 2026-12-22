@@ -1,8 +1,8 @@
 // 다리: 같은 주소에 있는 다른 웹앱(공룡 AR)이 다모아에 바로 답을 내게 해 줘요
 //  · 다모아에서 이름을 고르고 들어온 태블릿에서만 돼요 (입장 정보를 그대로 이어받아요)
 //  · 쓰는 곳: jihye84/dino 의 index.html — 여기 함수 이름을 바꾸면 그쪽도 함께 고쳐요
-import { makeClient, errMsg } from './common.js?v=202612221850';
-import { setupPhotos, shrink, uploadPhoto, removePhotos } from './photos.js?v=202612221850';
+import { makeClient, errMsg } from './common.js?v=202612221932';
+import { setupPhotos, shrink, uploadPhoto, removePhotos, dinoMax, droppedOf } from './photos.js?v=202612221932';
 
 export { errMsg };
 const HOME = new URL('../join.html', import.meta.url).href;
@@ -37,22 +37,37 @@ export async function connect(aid) {
     return s.data.screen_mode;
   }
 
+  // 지금까지 낸 사진과, 몇 장까지 낼 수 있는지
+  async function mine() {
+    const [a, s] = await Promise.all([
+      sb.from('assignments').select('content').eq('id', aid).maybeSingle(),
+      sb.from('submissions').select('answer').eq('assignment_id', aid).eq('student_id', claim.studentId).maybeSingle(),
+    ]);
+    if (a.error || s.error) throw a.error || s.error;
+    return { max: dinoMax(a.data && a.data.content), old: (s.data && s.data.answer && s.data.answer.photos) || [] };
+  }
+
   const saved = new WeakMap();   // 사진은 올라갔는데 답 저장만 실패했을 때, 다시 누르면 이어서 해요
   return {
     label: claim.number > 0 ? `${claim.number}번 ${claim.name}` : claim.name,
+    // 한 장 보내기 → { count: 지금까지 낸 장수, max }. 1장짜리면 새 사진으로 바꾸고, 여러 장이면 뒤에 쌓아요
     async send(blob) {
+      const { max, old } = await mine();
+      const gone = droppedOf(aid);
+      const keep = max === 1 ? [] : old.filter((x) => !gone.includes(x));
       let path = saved.get(blob);
       if (!path) { path = await uploadPhoto(await shrink(blob)); saved.set(blob, path); }
-      const old = await sb.from('submissions').select('answer').eq('assignment_id', aid).eq('student_id', claim.studentId).maybeSingle();
+      const photos = [...keep.filter((x) => x !== path), path].slice(-max);
       const { error } = await sb.from('submissions').upsert({
         assignment_id: aid, session_id: claim.sessionId, student_id: claim.studentId,
-        answer: { photos: [path], mine: 1 },
+        answer: { photos, mine: photos.length },
       }, { onConflict: 'assignment_id,student_id' }).select('id').single();
       if (error) throw error;
       try { localStorage.removeItem('damoa-draft-' + aid); } catch (_) {}
-      // 다시 찍어 냈으면 예전 사진은 지워요
-      const gone = ((old.data && old.data.answer && old.data.answer.photos) || []).filter((x) => x !== path);
-      if (gone.length) await removePhotos(gone).catch(() => {});
+      // 이제 답에 없는 예전 사진은 지워요
+      const trash = old.filter((x) => !photos.includes(x));
+      if (trash.length) await removePhotos(trash).catch(() => {});
+      return { count: photos.length, max };
     },
     // 선생님이 화면을 잠그거나 마감하면 바로 알려 줘요. 여기 있는 동안에도 "수업 중"으로 보여요
     async watch(cb) {

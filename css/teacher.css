@@ -322,3 +322,9 @@
 .tpl-actions .btn { height: 38px; padding: 0 8px; font-size: 14px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .link-btn { border: none; background: none; padding: 4px 2px; font-size: 13px; color: var(--ink-3); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .link-btn.danger { color: #B91C1C; }
+
+/* 좁은 창에서도 윗줄이 한 줄로 */
+.port .logo, .live .logo { white-space: nowrap; flex: none; }
+.board-title { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-bar .stats { flex: none; white-space: nowrap; }
+@media (max-width: 1120px) { .live .logo { display: none; } }

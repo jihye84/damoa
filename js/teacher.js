@@ -1,13 +1,14 @@
 // 다모아 선생님 PC
-import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221932';
-import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221932';
-import { setupPhotos } from './photos.js?v=202612221932';
-import { cleanUrl } from './w/link.js?v=202612221932';
-import { cleanKey, syncText } from './w/index.js?v=202612221932';
-import { openQuick } from './quick.js?v=202612221932';
-import { initPortfolio } from './portfolio.js?v=202612221932';
-import { openLibrary } from './library.js?v=202612221932';
-import { qrcode } from '../vendor/qrcode.mjs?v=202612221932';
+import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221945';
+import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221945';
+import { setupPhotos } from './photos.js?v=202612221945';
+import { clean, fileList, downloadPhotos, ymd } from './photozip.js?v=202612221945';
+import { cleanUrl } from './w/link.js?v=202612221945';
+import { cleanKey, syncText } from './w/index.js?v=202612221945';
+import { openQuick } from './quick.js?v=202612221945';
+import { initPortfolio } from './portfolio.js?v=202612221945';
+import { openLibrary } from './library.js?v=202612221945';
+import { qrcode } from '../vendor/qrcode.mjs?v=202612221945';
 
 const sb = makeClient('teacher');
 setupPhotos(sb);
@@ -1450,7 +1451,27 @@ function renderStats() {
   if (st.assignment.accepting) box.appendChild(item(null, '푸는 중', wip, true));
   if (late) box.appendChild(item('#64748B', '마감 때 거둠', late));
   if (away) box.appendChild(item('var(--red)', '나갔어요', away));
+  paintPhotoBtn();
 }
+
+// 사진을 받는 장이면: 지금까지 낸 사진을 zip 하나로 (하이클래스 같은 곳에 올리기 좋게)
+function sentPhotos() {
+  const list = st.sessionStudents.filter((s) => st.subs.has(s.id)).sort((a, b) => (a.number || 999) - (b.number || 999));
+  return fileList(list.map((s) => ({ student: s, sub: st.subs.get(s.id) })));
+}
+function paintPhotoBtn() {
+  const b = $('#btn-photos');
+  if (b._busy) return;
+  const n = sentPhotos().length;
+  b.hidden = !n;
+  b.textContent = `사진 모두 내려받기 (${n}장)`;
+}
+$('#btn-photos')._after = () => paintPhotoBtn();
+$('#btn-photos').addEventListener('click', () => {
+  if (!st.assignment) return;
+  const cls = st.classes.find((c) => c.id === st.session.class_id);
+  downloadPhotos($('#btn-photos'), sentPhotos(), [cls && cls.name, clean(st.assignment.title), ymd(st.assignment.sent_at)].filter(Boolean).join('_'));
+});
 
 function paintView() {
   $('#view-grid').setAttribute('aria-pressed', st.view === 'grid' ? 'true' : 'false');

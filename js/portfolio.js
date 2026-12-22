@@ -2,9 +2,10 @@
 // 반을 고르고 학생을 누르면, 그 학생이 낸 것이 날짜순으로 나와요. 도장·한마디·자동 채점도 함께.
 // ★ 대표작을 달고, 학생 한 명 또는 반 전체를 A4로 인쇄(PDF 저장)할 수 있어요.
 
-import { h, $, toast, errMsg, KINDS, stampOf } from './common.js?v=202612221932';
-import { renderSheet, gradeAny } from './sheet.js?v=202612221932';
-import { removePhotos, photosReady } from './photos.js?v=202612221932';
+import { h, $, toast, errMsg, KINDS, stampOf } from './common.js?v=202612221945';
+import { renderSheet, gradeAny } from './sheet.js?v=202612221945';
+import { photosOf, fileList, downloadPhotos, ymd } from './photozip.js?v=202612221945';
+import { removePhotos, photosReady } from './photos.js?v=202612221945';
 
 const PAGE = 500;
 const CHUNK = 80;
@@ -48,6 +49,11 @@ export function initPortfolio(ctx) {
   $('#port-class').addEventListener('change', async (e) => { P.classId = e.target.value; await loadClass(); });
   $('#port-print-one').addEventListener('click', () => askPrint(false));
   $('#port-print-all').addEventListener('click', () => askPrint(true));
+  $('#port-photos')._after = () => paintPhotoBtn();
+  $('#port-photos').addEventListener('click', () => {
+    const cls = $('#port-class').selectedOptions[0].textContent;
+    downloadPhotos($('#port-photos'), classPhotos(), `${cls}_사진_${ymd()}`);
+  });
   $('#port-reset').addEventListener('click', () => askReset());
 
   async function open() {
@@ -153,6 +159,7 @@ export function initPortfolio(ctx) {
   function paintList() {
     const box = $('#port-list');
     box.innerHTML = '';
+    paintPhotoBtn();
     if (!P.students.length) { box.appendChild(h('div', { class: 'empty' }, '명렬표가 비어 있어요.')); return; }
     for (const s of P.students) {
       const n = itemsOf(s.id).length;
@@ -164,6 +171,28 @@ export function initPortfolio(ctx) {
         stars ? h('span', { class: 'port-star-n' }, '★' + stars) : null,
         h('span', { class: 'meta' }, n + '개')));
     }
+  }
+
+  // ------------------------------------------------ 사진 내려받기 (지금 고른 기간·종류·대표작만, 활동마다 폴더 하나)
+  function classPhotos() {
+    const subs = P.students.flatMap((s) => itemsOf(s.id).filter((x) => photosOf(x).length).map((sub) => ({ student: s, sub })));
+    // 날짜와 이름이 같은 활동이 둘이면 폴더 이름에 번호를 붙여요
+    const names = new Map(), used = new Set();
+    for (const a of [...P.asgs.values()].sort((x, y) => new Date(x.sent_at) - new Date(y.sent_at))) {
+      const base = `${ymd(a.sent_at)}_${a.title}`;
+      let nm = base;
+      for (let k = 2; used.has(nm); k++) nm = `${k}_${base}`;
+      used.add(nm);
+      names.set(a.id, nm);
+    }
+    return fileList(subs.map((x) => ({ ...x, folder: names.get(x.sub.assignment_id) })));
+  }
+  function paintPhotoBtn() {
+    const b = $('#port-photos');
+    if (b._busy) return;
+    const n = classPhotos().length;
+    b.hidden = !n;
+    b.textContent = `사진 모두 내려받기 (${n}장)`;
   }
 
   // ------------------------------------------------ 카드

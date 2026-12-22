@@ -2,9 +2,9 @@
 //  · 같은 주소(jihye84.github.io)라서 공룡 앱이 이 학생의 입장 정보를 그대로 이어받아요 (js/bridge.js)
 //  · 여러 장이면 공룡 앱에서 보낼 때마다 한 장씩 쌓여요. 여기서 ×로 뺀 사진은 다음에 낼 때 빠져요
 // content: { max: 1|2|4|6 }      answer: { photos: ['수업/학생/파일.jpg', …], mine }   ← 사진 올리기와 같은 모양
-import { h } from '../common.js?v=202612221932';
-import { wrap } from './base.js?v=202612221932';
-import { photoUrl, dinoMax, droppedOf, dropPhoto } from '../photos.js?v=202612221932';
+import { h } from '../common.js?v=202612221945';
+import { wrap } from './base.js?v=202612221945';
+import { photoUrl, dinoMax, droppedOf, dropPhoto } from '../photos.js?v=202612221945';
 
 const DINO = '../dino/';
 

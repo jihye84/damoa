@@ -1,8 +1,8 @@
 // 다모아 학생 태블릿
-import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221932';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221932';
-import { renderSheet, WIDGETS } from './sheet.js?v=202612221932';
-import { setupPhotos, removePhotos } from './photos.js?v=202612221932';
+import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221945';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221945';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612221945';
+import { setupPhotos, removePhotos } from './photos.js?v=202612221945';
 
 const sb = makeClient('student');
 // 창을 닫는 순간에도 보낼 수 있게 로그인 표를 미리 들고 있어요

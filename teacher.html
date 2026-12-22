@@ -8,12 +8,12 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="js/inapp.js?v=202612221932"></script>
+<script src="js/inapp.js?v=202612221945"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Jua&display=swap">
-<link rel="stylesheet" href="css/app.css?v=202612221932">
-<link rel="stylesheet" href="css/teacher.css?v=202612221932">
+<link rel="stylesheet" href="css/app.css?v=202612221945">
+<link rel="stylesheet" href="css/teacher.css?v=202612221945">
 </head>
 <body>
 <div class="app" id="app">
@@ -102,6 +102,7 @@
       <div class="spacer"></div>
       <button type="button" id="port-print-one" class="btn">이 학생 인쇄</button>
       <button type="button" id="port-print-all" class="btn">반 전체 인쇄</button>
+      <button type="button" id="port-photos" class="btn" hidden>사진 모두 내려받기</button>
       <button type="button" id="port-reset" class="btn danger-soft">초기화</button>
       <button type="button" id="port-back" class="btn primary">홈으로</button>
     </header>
@@ -179,6 +180,7 @@
           <button type="button" id="view-grid" aria-pressed="true">분할 보기</button>
           <button type="button" id="view-one" aria-pressed="false">한 명씩</button>
         </div>
+        <button type="button" id="btn-photos" class="btn" hidden>사진 모두 내려받기</button>
         <button type="button" id="btn-close-asg" class="btn">제출 마감</button>
       </div>
       <div id="tiles" class="tiles grow"></div>
@@ -232,7 +234,7 @@
   </div>
 </div>
 
-<script type="module" src="js/teacher.js?v=202612221932"></script>
+<script type="module" src="js/teacher.js?v=202612221945"></script>
 <!-- 인쇄용 (포트폴리오) -->
 <div id="print-root" aria-hidden="true"></div>
 </body>

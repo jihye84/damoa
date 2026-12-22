@@ -1,4 +1,4 @@
-/* 학생 태블릿 화면 (가로) */
+/* 학생 태블릿 화면 (가로·세로 모두) */
 body.kid { background: var(--kid-bg); }
 .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 24px 36px; gap: 16px; }
 .screen.center { align-items: center; justify-content: center; text-align: center; gap: 20px; }
@@ -27,7 +27,7 @@ body.kid { background: var(--kid-bg); }
 }
 
 /* 이름 */
-.names-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; }
+.names-grid { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; }
 .name-btn {
   border: none; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   color: var(--ink); box-shadow: 0 5px 0 rgba(31, 36, 48, 0.15); min-height: 0;
@@ -82,8 +82,6 @@ body.kid { background: var(--kid-bg); }
 .lock-ring { width: 180px; height: 180px; border-radius: 999px; background: #33476A; display: flex; align-items: center; justify-content: center; }
 .overlay.ended { background: var(--kid-bg); z-index: 45; }
 .overlay.loading { background: var(--kid-bg); z-index: 60; }
-.overlay.rotate { background: var(--ink); color: #fff; z-index: 70; display: none; }
-@media (orientation: portrait) and (max-width: 1100px) { .overlay.rotate { display: flex; } }
 
 .overlay.feedback { background: rgba(238, 246, 244, 0.98); z-index: 39; gap: clamp(12px, 3vh, 28px); padding: clamp(16px, 4vh, 36px) 36px; }
 .fb-title { font-family: var(--round); font-size: clamp(28px, 5.6vh, 48px); color: #C2410C; flex: none; }
@@ -246,3 +244,77 @@ body.kid { background: var(--kid-bg); }
 
 /* 사진 올리기: 펜 도구가 필요 없어서 왼쪽 줄을 통째로 숨겨요 */
 .is-photo .tools { display: none; }
+
+/* =====================================================================
+   세로로 들었을 때: 펜 도구는 위에 한 줄, 종이는 너비에 꽉 차게
+   (종이 모양 16:10은 그대로라서 선생님 화면에도 쓴 자리 그대로 보여요)
+   ===================================================================== */
+@media (orientation: portrait) {
+  .screen { padding: 18px clamp(14px, 4vw, 36px); }
+  .kid-title { font-size: clamp(26px, 6.4vw, 48px); word-break: keep-all; }
+  .kid-head { gap: 10px; }
+  .kid-head .pill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .names-grid { --cols: 4 !important; gap: clamp(8px, 1.6vw, 12px); grid-auto-rows: minmax(0, 150px); align-content: center; }
+  .name-btn .nm { font-size: clamp(18px, 4.6vw, 36px); }
+  .names-help { font-size: clamp(14px, 2.4vw, 17px); word-break: keep-all; }
+  .code-input { width: min(340px, 80vw); }
+
+  .welcome-title { font-size: clamp(44px, 13vw, 96px); white-space: nowrap; }
+  .welcome-name { font-size: clamp(28px, 7vw, 54px); }
+  .wait-msg { font-size: clamp(19px, 4vw, 30px); }
+  .ov-big { font-size: clamp(38px, 11vw, 100px); word-break: keep-all; }
+  .ov-sub { font-size: clamp(18px, 3.8vw, 30px); word-break: keep-all; }
+  .overlay svg { max-width: 80vw; height: auto; }
+
+  .screen.work { padding: 0; flex-direction: column; }
+  .tools { width: 100%; flex-direction: row; justify-content: center; gap: clamp(5px, 1.6vw, 14px); padding: 8px; border-right: 0; border-bottom: 1px solid var(--kid-line); }
+  .tools .spacer { flex: 0 1 clamp(0px, 3vw, 40px); }
+  .tool, .tool.finger { flex: none; width: clamp(48px, 8vw, 64px); height: clamp(48px, 8vw, 64px); }
+  .tool-sep { width: 1px; height: 36px; }
+  .swatches { flex-direction: row; }
+  .swatch { width: clamp(34px, 5.8vw, 46px); height: clamp(34px, 5.8vw, 46px); }
+  .is-map .swatches { grid-template-columns: repeat(4, auto); }
+  .is-map .swatch { width: clamp(30px, 4.8vw, 38px); height: clamp(30px, 4.8vw, 38px); }
+  .back-notice { font-size: clamp(24px, 6vw, 48px); white-space: nowrap; }
+
+  /* 사진은 필기 자리가 없으니 화면에 꽉 차게 */
+  .is-photo .sheet-host .sheet { aspect-ratio: auto; width: 100%; height: 100%; }
+  .is-photo .sheet-host .sheet > .sheet-q { font-size: clamp(22px, 4.6cqw, 40px); }
+  .is-photo .ph-add b { font-size: clamp(26px, 5.4cqw, 48px); }
+  .is-photo .ph-icon svg { width: clamp(64px, 14cqw, 120px); height: clamp(64px, 14cqw, 120px); }
+  .is-photo .ph-n, .is-photo .ph-msg { font-size: clamp(17px, 3cqw, 26px); }
+  .is-photo .wg-photo[data-n="2"] { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr); }
+
+  .screen.garden { padding: 18px clamp(14px, 4vw, 36px); }
+  .garden-title { font-size: clamp(28px, 7.4vw, 60px); word-break: keep-all; }
+  .garden-count { font-size: clamp(17px, 3.6vw, 28px); }
+  .garden-help { font-size: clamp(14px, 2.6vw, 19px); }
+
+  .fb-title { font-size: clamp(24px, 5.6vw, 48px); word-break: keep-all; }
+  .overlay.feedback { padding: 18px clamp(14px, 4vw, 36px); }
+  .fb-body { flex-direction: column; gap: 16px; }
+  .fb-mine { flex: none; }
+  .fb-mine-paper { flex: none; width: 100%; aspect-ratio: 16 / 10; }
+  .fb-stamp { right: 0; }
+  .fb-stamp .stamp { font-size: clamp(15px, 4vw, 40px); }
+  .tool-label { white-space: nowrap; font-size: 11px; }
+  .fb-comment-wrap { flex: 1; min-height: 0; justify-content: flex-start; }
+  .fb-comment { font-size: clamp(20px, 4.4vw, 38px); }
+}
+/* 좁은 세로 화면(휴대폰): 아래 줄을 두 줄로 */
+@media (orientation: portrait) and (max-width: 720px) {
+  .work-bar { height: auto; flex-wrap: wrap; row-gap: 8px; }
+  .work-bar .foot-help { display: none; }
+  .work-bar .pill { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; }
+  .work-bar .mode { height: 36px; font-size: 14px; padding: 0 12px; }
+  .work-bar .pile, .work-bar .sent-badge { font-size: 13px; padding: 6px 10px; }
+  .work-bar .kid-btn.send { width: 100%; justify-content: center; margin: 0 0 4px; }
+  .kid-btn.ghost-kid { height: 52px; font-size: 20px; padding: 0 18px; white-space: nowrap; }
+}
+@media (orientation: portrait) and (max-width: 480px) {
+  .tools { gap: 4px; padding: 8px 4px; }
+  .tools .tool-sep, .tools .spacer { display: none; }
+  .tool, .tool.finger { width: 45px; height: 48px; }
+  .swatches { gap: 4px; }
+  .swatch { width: 34px; height: 34px; }
+}

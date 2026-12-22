@@ -1,14 +1,14 @@
 // 수학 도구 템플릿 모음 (종류 이름 → 부품)
-import { clock } from './clock.js?v=202612221550';
-import { tens } from './tens.js?v=202612221550';
-import { vmath } from './vmath.js?v=202612221550';
-import { numline } from './numline.js?v=202612221550';
-import { fraction } from './fraction.js?v=202612221550';
-import { bargraph } from './bargraph.js?v=202612221550';
-import { geoboard } from './geoboard.js?v=202612221550';
-import { eul } from './base.js?v=202612221550';
-import { link } from './link.js?v=202612221550';
-import { photo } from './photo.js?v=202612221550';
+import { clock } from './clock.js?v=202612221616';
+import { tens } from './tens.js?v=202612221616';
+import { vmath } from './vmath.js?v=202612221616';
+import { numline } from './numline.js?v=202612221616';
+import { fraction } from './fraction.js?v=202612221616';
+import { bargraph } from './bargraph.js?v=202612221616';
+import { geoboard } from './geoboard.js?v=202612221616';
+import { eul } from './base.js?v=202612221616';
+import { link } from './link.js?v=202612221616';
+import { photo } from './photo.js?v=202612221616';
 
 export const WIDGETS = { clock, tens, vmath, numline, fraction, bargraph, geoboard, link, photo };
 

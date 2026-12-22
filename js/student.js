@@ -1,8 +1,8 @@
 // 다모아 학생 태블릿
-import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221550';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221550';
-import { renderSheet, WIDGETS } from './sheet.js?v=202612221550';
-import { setupPhotos } from './photos.js?v=202612221550';
+import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221616';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221616';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612221616';
+import { setupPhotos } from './photos.js?v=202612221616';
 
 const sb = makeClient('student');
 // 창을 닫는 순간에도 보낼 수 있게 로그인 표를 미리 들고 있어요
@@ -117,7 +117,7 @@ function renderNames(rows) {
   grid.innerHTML = '';
   const n = rows.length;
   const cols = n > 30 ? 7 : 6;
-  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+  grid.style.setProperty('--cols', cols);   // 세로 화면은 css에서 4칸으로
   rows.forEach((r, i) => {
     grid.appendChild(h('button', {
       type: 'button',
@@ -598,13 +598,17 @@ function flowerSvg(color, i) {
   </svg>`;
 }
 
+// 세로로 들면 꽃을 여러 줄로 심어요
+const tall = matchMedia('(orientation: portrait)');
+tall.addEventListener('change', () => { garden.count = -1; if (garden.timer) tickGarden(); });
+const gardenRows = (n) => (tall.matches ? (n <= 8 ? 2 : n <= 20 ? 4 : 6) : (n <= 8 ? 1 : n <= 20 ? 2 : 3));
 function drawGarden(total, bloomed) {
   const bed = $('#garden-bed');
   if (garden.count !== total) {
     garden.count = total;
     garden.bloomed = -1;
     bed.innerHTML = '';
-    const rows = total <= 8 ? 1 : total <= 20 ? 2 : 3;
+    const rows = gardenRows(total);
     const cols = Math.max(4, Math.ceil(total / rows));
     bed.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
     bed.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
@@ -612,7 +616,7 @@ function drawGarden(total, bloomed) {
     bed.dataset.rows = rows;
     for (let i = 0; i < total; i++) {
       const f = h('div', { class: 'flower' + (i === 0 ? ' mine' : ''), html: flowerSvg(PETALS[i % PETALS.length], i) });
-      const row = Math.floor(i / Math.max(4, Math.ceil(total / (total <= 8 ? 1 : total <= 20 ? 2 : 3))));
+      const row = Math.floor(i / cols);
       f.style.setProperty('--dx', ((row % 2 ? 22 : 0) + ((i * 53) % 9) - 4) + '%');
       f.style.setProperty('--delay', ((i * 0.37) % 2).toFixed(2) + 's');
       if (i === 0) f.appendChild(h('span', { class: 'flower-tag' }, '내 꽃'));

@@ -1,13 +1,13 @@
 // 다모아 선생님 PC
-import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221550';
-import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221550';
-import { setupPhotos } from './photos.js?v=202612221550';
-import { cleanUrl } from './w/link.js?v=202612221550';
-import { cleanKey, syncText } from './w/index.js?v=202612221550';
-import { openQuick } from './quick.js?v=202612221550';
-import { initPortfolio } from './portfolio.js?v=202612221550';
-import { openLibrary } from './library.js?v=202612221550';
-import { qrcode } from '../vendor/qrcode.mjs?v=202612221550';
+import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221616';
+import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221616';
+import { setupPhotos } from './photos.js?v=202612221616';
+import { cleanUrl } from './w/link.js?v=202612221616';
+import { cleanKey, syncText } from './w/index.js?v=202612221616';
+import { openQuick } from './quick.js?v=202612221616';
+import { initPortfolio } from './portfolio.js?v=202612221616';
+import { openLibrary } from './library.js?v=202612221616';
+import { qrcode } from '../vendor/qrcode.mjs?v=202612221616';
 
 const sb = makeClient('teacher');
 setupPhotos(sb);

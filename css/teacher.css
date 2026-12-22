@@ -328,3 +328,56 @@
 .board-title { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-bar .stats { flex: none; white-space: nowrap; }
 @media (max-width: 1120px) { .live .logo { display: none; } }
+
+/* ---------- 템플릿 목록 (보관함 · 고르는 화면) ---------- */
+#template-list, .tv-list { gap: 2px; }
+.fold { flex: none; width: 100%; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer; }
+.fold:hover, .trow:hover { background: #F6F4EE; }
+.fold.sub { padding-left: 26px; font-weight: 500; font-size: 14px; }
+.fold-row { flex: none; display: flex; align-items: center; }
+.fold-row .fold { flex: 1; min-width: 0; }
+.fold-caret { flex: none; width: 8px; height: 8px; margin: 0 4px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(-45deg); transition: transform .12s; }
+.fold[aria-expanded="true"] > .fold-caret { transform: translateY(-2px) rotate(45deg); }
+.fold-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold-n { flex: none; font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.trow { flex: none; display: flex; align-items: center; gap: 4px; min-height: 40px; border-radius: 10px; padding-right: 4px; }
+.trow.in { padding-left: 20px; }
+.trow.deep { padding-left: 40px; }
+.trow-main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); text-align: left; padding: 0 6px; cursor: pointer; }
+.trow .tname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trow .meta { flex: none; font-size: 12px; color: var(--ink-3); }
+.trow.on { background: var(--teal-bg); }
+.trow.on .tname { font-weight: 700; color: var(--teal-t); }
+.add-today { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.add-today:hover { background: var(--teal-bg); color: var(--teal-t); }
+.add-today.on { font-size: 16px; font-weight: 900; color: var(--teal); }
+.tv-sec { flex: none; font-size: 13px; font-weight: 700; color: var(--teal-t); padding: 6px 6px 2px; }
+.tv-sec:not(:first-child) { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* ---------- 오늘 수업 ---------- */
+.today-no { flex: none; width: 24px; height: 24px; margin-left: 6px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.today-no.sent { background: #fff; color: var(--teal); box-shadow: inset 0 0 0 2px var(--teal); }
+.today-home { flex: none; background: var(--teal-bg); border-radius: 12px; padding: 8px; margin-bottom: 8px; max-height: 46%; display: flex; flex-direction: column; }
+.today-head { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 2px 6px; font-size: 15px; white-space: nowrap; }
+.today-head .muted { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.today-list { min-height: 0; overflow: auto; }
+.today-row { cursor: grab; }
+.today-row:hover { background: #fff; }
+.today-row.over { box-shadow: 0 -2px 0 var(--teal); }
+.mini { flex: none; width: 28px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-3); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.mini:hover:not(:disabled) { background: var(--teal-bg); color: var(--ink); }
+.mini:disabled { opacity: .25; cursor: default; }
+.today-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 6px 20px; background: var(--teal-bg); }
+.today-label { flex: none; font-size: 14px; color: var(--teal-t); }
+.today-chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.today-chips::-webkit-scrollbar { display: none; }
+.today-chip { flex: none; max-width: 200px; height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 12px 0 7px; border: 0; border-radius: 99px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
+.today-chip i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; background: #E9E5DA; color: var(--ink-2); }
+.today-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-chip.next { font-weight: 700; }
+.today-chip.next i { background: var(--teal); color: #fff; }
+.today-chip.sent { background: transparent; color: var(--ink-2); }
+.today-chip.sent i { background: transparent; color: var(--teal); }
+.today-chip.on { box-shadow: inset 0 0 0 2px var(--teal); }
+.today-next { flex: none; height: 40px; white-space: nowrap; }
+.today-done { flex: none; font-size: 14px; font-weight: 700; color: var(--teal-t); }

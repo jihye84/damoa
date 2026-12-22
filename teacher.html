@@ -8,12 +8,12 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="js/inapp.js?v=202612221955"></script>
+<script src="js/inapp.js?v=202612222003"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Jua&display=swap">
-<link rel="stylesheet" href="css/app.css?v=202612221955">
-<link rel="stylesheet" href="css/teacher.css?v=202612221955">
+<link rel="stylesheet" href="css/app.css?v=202612222003">
+<link rel="stylesheet" href="css/teacher.css?v=202612222003">
 </head>
 <body>
 <div class="app" id="app">
@@ -68,12 +68,14 @@
       </section>
       <section class="card panel" aria-labelledby="h-templates">
         <div class="panel-head tpl-head"><h2 id="h-templates">템플릿 보관함</h2><span id="tpl-count" class="muted"></span><div class="spacer"></div>
-          <button type="button" id="clear-templates" class="link-btn danger">모두 비우기</button></div>
+          <button type="button" id="clear-templates" class="link-btn danger" hidden>모두 비우기</button>
+          <button type="button" id="tidy-templates" class="link-btn">정리</button></div>
         <div class="tpl-actions">
           <button type="button" id="open-library" class="btn">꺼내 오기</button>
           <button type="button" id="quick-template" class="btn primary">⚡ 빠른 만들기</button>
           <button type="button" id="add-template" class="btn">+ 새로 만들기</button>
         </div>
+        <div id="today-home" class="today-home"></div>
         <div id="template-list" class="list grow"></div>
       </section>
     </div>
@@ -143,6 +145,7 @@
       <button type="button" id="btn-end" class="btn">수업 끝내기</button>
     </header>
 
+    <div id="today-bar" class="today-bar" hidden></div>
     <!-- 입장 화면 -->
     <div id="lobby" class="lobby grow">
       <section class="card qr-card">
@@ -234,7 +237,7 @@
   </div>
 </div>
 
-<script type="module" src="js/teacher.js?v=202612221955"></script>
+<script type="module" src="js/teacher.js?v=202612222003"></script>
 <!-- 인쇄용 (포트폴리오) -->
 <div id="print-root" aria-hidden="true"></div>
 </body>

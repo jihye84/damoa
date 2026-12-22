@@ -1,14 +1,14 @@
 // 다모아 선생님 PC
-import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221955';
-import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221955';
-import { setupPhotos } from './photos.js?v=202612221955';
-import { clean, fileList, downloadPhotos, ymd } from './photozip.js?v=202612221955';
-import { cleanUrl } from './w/link.js?v=202612221955';
-import { cleanKey, syncText } from './w/index.js?v=202612221955';
-import { openQuick } from './quick.js?v=202612221955';
-import { initPortfolio } from './portfolio.js?v=202612221955';
-import { openLibrary } from './library.js?v=202612221955';
-import { qrcode } from '../vendor/qrcode.mjs?v=202612221955';
+import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612222003';
+import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612222003';
+import { setupPhotos } from './photos.js?v=202612222003';
+import { clean, fileList, downloadPhotos, ymd } from './photozip.js?v=202612222003';
+import { cleanUrl } from './w/link.js?v=202612222003';
+import { cleanKey, syncText } from './w/index.js?v=202612222003';
+import { openQuick } from './quick.js?v=202612222003';
+import { initPortfolio } from './portfolio.js?v=202612222003';
+import { openLibrary } from './library.js?v=202612222003';
+import { qrcode } from '../vendor/qrcode.mjs?v=202612222003';
 
 const sb = makeClient('teacher');
 setupPhotos(sb);
@@ -59,10 +59,11 @@ function openModal(title, body, buttons, size) {
   f.innerHTML = '';
   for (const btn of buttons || []) f.appendChild(btn);
   $('#modal').hidden = false;
+  if (b.querySelector('[data-quiet]')) return;   // 고르는 화면은 찾기 칸을 먼저 잡지 않아요
   const first = b.querySelector('input, textarea, select, button');
   if (first) setTimeout(() => first.focus(), 30);
 }
-function closeModal() { $('#modal').hidden = true; }
+function closeModal() { $('#modal').hidden = true; if (!$('#v-home').hidden) renderTemplates(); }
 $('#modal-x').addEventListener('click', closeModal);
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
@@ -184,7 +185,9 @@ async function loadHome() {
     sb.from('templates').select('id, title, kind, content, answer_key, updated_at, folder').order('updated_at', { ascending: false }),
   ]);
   st.classes = classes || [];
-  st.templates = templates || [];
+  const bag = (templates || []).find((t) => t.kind === TODAY_KIND);
+  st.templates = (templates || []).filter((t) => t.kind !== TODAY_KIND);
+  today.load(bag);
   await loadOpenSessions();
   if (!st.classId || !st.classes.find((c) => c.id === st.classId)) {
     st.classId = st.classes[0] ? st.classes[0].id : null;
@@ -299,6 +302,7 @@ function parseRoster(text) {
 const MINE = '내가 만든 템플릿';
 const openFolders = new Set([MINE]);
 
+const TODAY_KIND = '_today';
 function foldersOf(list) {
   const map = new Map();
   for (const t of list) {
@@ -310,36 +314,159 @@ function foldersOf(list) {
   return [...map.entries()].sort((x, y) => (x[0] === MINE ? -1 : y[0] === MINE ? 1 : x[0].localeCompare(y[0], 'ko', { numeric: true })));
 }
 
+// 폴더를 두 층으로: "수학 1-1 · 3. 덧셈과 뺄셈" → 수학 1-1 › 3. 덧셈과 뺄셈 (하나뿐이면 그대로 한 층)
+function treeOf(list) {
+  const groups = new Map();
+  for (const [folder, items] of foldersOf(list)) {
+    const m = folder.match(/^(수업 중 만든 문제|빠른 만들기) (\d+\/\d+)$/) || folder.match(/^(.+?) · (.+)$/);
+    const g = m ? m[1] : folder;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push({ folder, name: m ? m[2] : folder, items });
+  }
+  return [...groups.entries()].map(([name, subs]) => (subs.length === 1
+    ? { name: subs[0].folder, folder: subs[0].folder, items: subs[0].items, n: subs[0].items.length }
+    : { name, subs, n: subs.reduce((k, x) => k + x.items.length, 0) }));
+}
+// open: 펼친 폴더 이름들(Set) · row(t): 템플릿 한 줄 · tool(folder, n): 폴더 오른쪽 단추 · all: 모두 펼치기(찾는 중)
+function paintTree(box, list, { open, row, tool, all, repaint }) {
+  const fold = (key, name, n, sub) => {
+    const on = all || open.has(key);
+    const b = h('button', { type: 'button', class: 'fold' + (sub ? ' sub' : ''), 'aria-expanded': on ? 'true' : 'false',
+      onclick: () => { if (open.has(key)) open.delete(key); else open.add(key); repaint(); } },
+    h('span', { class: 'fold-caret', 'aria-hidden': 'true' }), h('span', { class: 'fold-name' }, name), h('span', { class: 'fold-n' }, n));
+    box.appendChild(tool && !key.startsWith('g:') && key !== MINE ? h('div', { class: 'fold-row' }, b, tool(key, n)) : b);
+    return on;
+  };
+  const rows = (items, deep) => items.forEach((t) => { const el = row(t); el.classList.add(deep ? 'deep' : 'in'); box.appendChild(el); });
+  for (const g of treeOf(list)) {
+    if (!g.subs) { if (fold(g.folder, g.name, g.n)) rows(g.items); continue; }
+    if (!fold('g:' + g.name, g.name, g.n)) continue;
+    for (const x of g.subs) if (fold(x.folder, x.name, x.items.length, true)) rows(x.items, true);
+  }
+}
+function addBtn(t, after, drop) {
+  const on = today.has(t.id);
+  return h('button', { type: 'button', class: 'add-today' + (on && !drop ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
+    title: on ? '오늘 수업에서 빼기' : '오늘 수업에 담기', 'aria-label': `${t.title} ${on ? '오늘 수업에서 빼기' : '오늘 수업에 담기'}`,
+    onclick: () => { today.toggle(t.id); after(); } }, drop ? '×' : on ? '✓' : '+');
+}
+
+let tidy = false;   // "정리"를 누르면 지우기 단추가 나와요
 function renderTemplates() {
+  renderTodayHome();
   const box = $('#template-list');
+  const top = box.scrollTop;
   box.innerHTML = '';
   $('#tpl-count').textContent = st.templates.length ? `${st.templates.length}개` : '';
-  $('#clear-templates').hidden = !st.templates.length;
+  if (!st.templates.length) tidy = false;
+  $('#tidy-templates').hidden = !st.templates.length;
+  $('#tidy-templates').textContent = tidy ? '다 했어요' : '정리';
+  $('#clear-templates').hidden = !tidy;
   if (!st.templates.length) {
-    box.appendChild(h('div', { class: 'empty' }, '"+ 새 템플릿"으로 직접 만들거나,\n"꺼내 오기"로 수학 단원별 묶음과\n생각하기 질문을 가져올 수 있어요.'));
+    box.appendChild(h('div', { class: 'empty' }, '"+ 새로 만들기"로 직접 만들거나,\n"꺼내 오기"로 수학 단원별 묶음과\n생각하기 질문을 가져올 수 있어요.'));
     return;
   }
-  for (const [folder, items] of foldersOf(st.templates)) {
-    const open = openFolders.has(folder);
-    const head = h('div', { class: 'folder-head' },
-      h('button', {
-        type: 'button', class: 'folder-btn', 'aria-expanded': open ? 'true' : 'false',
-        onclick: () => { if (open) openFolders.delete(folder); else openFolders.add(folder); renderTemplates(); },
-      },
-        h('span', { class: 'folder-caret', 'aria-hidden': 'true' }, open ? '▾' : '▸'),
-        h('span', { class: 'tname' }, folder),
-        h('span', { class: 'meta' }, items.length + '개')),
-      folder === MINE ? null : h('button', {
-        type: 'button', class: 'btn icon folder-del', 'aria-label': `${folder} 묶음 지우기`,
-        onclick: () => deleteFolder(folder, items.length),
-      }, h('span', { 'aria-hidden': 'true', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>' })));
-    box.appendChild(head);
-    if (!open) continue;
-    for (const t of items) {
-      box.appendChild(h('button', { type: 'button', class: 'list-item in-folder', onclick: () => openViewer(t) },
-        h('span', { class: 'tname' }, t.title), h('span', { class: 'meta' }, KINDS[t.kind] || t.kind)));
-    }
-  }
+  paintTree(box, st.templates, {
+    open: openFolders, repaint: renderTemplates,
+    tool: tidy ? (folder, n) => h('button', { type: 'button', class: 'btn icon folder-del', 'aria-label': `${folder} 묶음 지우기`, onclick: () => deleteFolder(folder, n) },
+      h('span', { 'aria-hidden': 'true', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>' })) : null,
+    row: (t) => h('div', { class: 'trow' },
+      h('button', { type: 'button', class: 'trow-main', onclick: () => openViewer(t) }, h('span', { class: 'tname' }, t.title), h('span', { class: 'meta' }, KINDS[t.kind] || t.kind)),
+      addBtn(t, renderTemplates)),
+  });
+  box.scrollTop = top;
+}
+$('#tidy-templates').addEventListener('click', () => { tidy = !tidy; renderTemplates(); });
+
+// =====================================================================
+// 오늘 수업: 보관함에서 골라 순서대로 담아 두고, 수업 중에는 "다음 보내기"만 눌러요
+//  · 보관함(templates)에 한 줄로 저장해서 어느 컴퓨터에서 열어도 그대로예요 (새 SQL 필요 없음)
+//  · 무엇을 보냈는지는 수업마다 따로 세요 → 다른 반에서 같은 묶음을 처음부터 다시 쓸 수 있어요
+// =====================================================================
+const today = {
+  rowId: null, ids: [], chain: Promise.resolve(), waiting: 0,
+  load(row) {
+    if (this.waiting) return;                     // 저장하는 중이면 지금 화면이 더 새것
+    this.rowId = row ? row.id : null;
+    this.ids = row && row.content && Array.isArray(row.content.ids) ? row.content.ids : [];
+  },
+  list() { const m = new Map(st.templates.map((t) => [t.id, t])); return this.ids.map((id) => m.get(id)).filter(Boolean); },
+  has(id) { return this.ids.includes(id); },
+  add(ids) { this.set([...this.ids, ...ids.filter((id) => !this.has(id))]); },
+  toggle(id) { this.set(this.has(id) ? this.ids.filter((x) => x !== id) : [...this.ids, id]); },
+  move(from, to) {
+    const l = this.list().map((t) => t.id);
+    if (to < 0 || to >= l.length || from === to) return;
+    l.splice(to, 0, l.splice(from, 1)[0]);
+    this.set(l);
+  },
+  set(ids) {
+    this.ids = ids;
+    paintTodayBar();
+    this.waiting++;
+    this.chain = this.chain.then(async () => {
+      const content = { kind: TODAY_KIND, ids: this.ids };
+      let res = this.rowId ? await sb.from('templates').update({ content }).eq('id', this.rowId).select('id').maybeSingle() : { data: null };
+      if (!res.error && !res.data) res = await sb.from('templates').insert({ title: '오늘 수업', kind: TODAY_KIND, content }).select('id').single();
+      if (res.error) throw res.error;
+      this.rowId = res.data.id;
+    }).catch((e) => toast('오늘 수업을 저장하지 못했어요. ' + errMsg(e), 5000)).finally(() => { this.waiting--; });
+  },
+};
+function renderTodayHome() {
+  const box = $('#today-home');
+  const list = today.list();
+  box.innerHTML = '';
+  box.classList.toggle('empty-today', !list.length);
+  box.appendChild(h('div', { class: 'today-head' }, h('b', null, '오늘 수업'),
+    h('span', { class: 'muted' }, list.length ? `${list.length}개` : '아래에서 +를 누르면 순서대로 담겨요'),
+    h('div', { class: 'spacer' }),
+    list.length ? h('button', { type: 'button', class: 'link-btn', onclick: () => { today.set([]); renderTemplates(); } }, '비우기') : null));
+  if (!list.length) return;
+  const ol = h('div', { class: 'today-list' });
+  list.forEach((t, i) => {
+    const small = (label, txt, fn, off) => h('button', { type: 'button', class: 'mini', 'aria-label': `${t.title} ${label}`, title: label, disabled: off, onclick: () => { fn(); renderTemplates(); } }, txt);
+    const el = h('div', { class: 'trow today-row', draggable: 'true' },
+      h('span', { class: 'today-no' }, i + 1),
+      h('button', { type: 'button', class: 'trow-main', onclick: () => openViewer(t, { from: 'today' }) }, h('span', { class: 'tname' }, t.title)),
+      small('위로', '↑', () => today.move(i, i - 1), i === 0),
+      small('아래로', '↓', () => today.move(i, i + 1), i === list.length - 1),
+      small('빼기', '×', () => today.toggle(t.id)));
+    el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', String(i)); e.dataTransfer.effectAllowed = 'move'; });
+    el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', (e) => { e.preventDefault(); const f = parseInt(e.dataTransfer.getData('text/plain'), 10); if (f >= 0) { today.move(f, i); renderTemplates(); } });
+    ol.appendChild(el);
+  });
+  box.appendChild(ol);
+}
+const sentOf = (t) => st.asgList.find((a) => a.template_id === t.id);
+let sendingNext = false;
+function paintTodayBar() {
+  const bar = $('#today-bar');
+  const list = st.session ? today.list() : [];
+  bar.hidden = !list.length;
+  bar.innerHTML = '';
+  if (!list.length) return;
+  const next = list.find((t) => !sentOf(t));
+  const chips = h('div', { class: 'today-chips' });
+  list.forEach((t, i) => {
+    const a = sentOf(t);
+    const on = a && st.assignment && st.assignment.id === a.id && !$('#board').hidden;
+    chips.appendChild(h('button', { type: 'button', class: 'today-chip' + (a ? ' sent' : '') + (t === next ? ' next' : '') + (on ? ' on' : ''),
+      title: a ? '보낸 것 · 누르면 답안을 봐요' : '아직 안 보낸 것 · 누르면 미리 봐요',
+      onclick: () => (a ? loadAssignment(a.id) : openViewer(t, { sending: true, from: 'today' })) },
+    h('i', null, a ? '✓' : i + 1), h('span', null, t.title)));
+  });
+  bar.append(h('b', { class: 'today-label' }, '오늘 수업'), chips,
+    next ? h('button', { type: 'button', class: 'btn primary today-next', disabled: sendingNext, onclick: async () => {
+      if (sendingNext) return;                  // 두 번 톡 눌러도 한 장만
+      sendingNext = true;
+      paintTodayBar();
+      try { await sendTemplate(next); } finally { sendingNext = false; paintTodayBar(); }
+    } }, `${list.indexOf(next) + 1}번 보내기 ▶`) : h('span', { class: 'today-done' }, '다 보냈어요'));
+  const cur = chips.querySelector('.next') || chips.lastChild;
+  if (cur) chips.scrollLeft = Math.max(0, cur.offsetLeft - chips.offsetLeft - 60);
 }
 
 async function deleteFolder(folder, n) {
@@ -388,7 +515,7 @@ $('#clear-templates').addEventListener('click', () => {
     h('p', { class: 'muted', style: { margin: 0, lineHeight: 1.6 } }, '이미 보낸 수업 기록과 학생 답(포트폴리오)은 그대로 남아요. 꺼내 온 묶음은 "꺼내 오기"에서 언제든 다시 가져올 수 있어요.'),
     h('div', { class: 'field' }, h('label', { for: 'ct-typed' }, '정말 비우려면 아래 칸에 "비우기"라고 써 주세요'), typed)), [go]);
 });
-$('#quick-template').addEventListener('click', () => openQuick({ sb, openModal, closeModal, reload: loadHome }));
+$('#quick-template').addEventListener('click', () => openQuick({ sb, openModal, closeModal, reload: loadHome, addToday: (rows) => { today.add(rows.map((t) => t.id)); renderTemplates(); } }));
 
 initPortfolio({
   sb, openModal, closeModal, show,
@@ -831,7 +958,9 @@ function editTemplate(t, afterSave) {
 // 템플릿 미리 보기: 학생 태블릿에 뜨는 화면 그대로
 // =====================================================================
 function previewSheet(host, content, key) {
+  const touch = content && WIDGETS[content.kind] && content.kind !== 'link';   // 만져 볼 수 있는 것은 학생 화면 그대로
   return renderSheet(host, content || {}, {
+    interactive: !!touch,
     correctIndex: key && typeof key.correct === 'number' ? key.correct : null,
     mapKey: key && (key.targets || key.groups) ? key : null,
   });
@@ -858,10 +987,12 @@ function answerNote(t) {
   return '펜으로 자유롭게 써요';
 }
 
-function openViewer(startT, { sending = false } = {}) {
+function openViewer(startT, { sending = false, from = 'lib' } = {}) {
   let cur = startT || null;
+  let src = from;                 // 오늘 수업에서 골랐나, 보관함에서 골랐나 (‹ ›가 그 순서로 넘어가요)
+  const open = new Set();
   let view = null;
-  const search = h('input', { class: 'input', type: 'search', placeholder: '찾기: 예) 받아올림, 중랑구, 행복', 'aria-label': '템플릿 찾기' });
+  const search = h('input', { class: 'input', type: 'search', placeholder: '찾기', 'data-quiet': true, 'aria-label': '템플릿 찾기' });
   const list = h('div', { class: 'pick-list tv-list', role: 'listbox', 'aria-label': '템플릿' });
   const stage = h('div', { class: 'tv-stage' });
   const capTitle = h('b', null);
@@ -875,52 +1006,63 @@ function openViewer(startT, { sending = false } = {}) {
     h('div', { class: 'tv-main' }, h('div', { class: 'tv-label' }, '학생 태블릿에 이렇게 보여요'), stage, cap));
 
   let shown = [];
+  const seq = () => (src === 'today' ? today.list() : shown);
+  const isCur = (t, w) => !!cur && cur.id === t.id && src === w;
+  const row = (t, w, no) => h('div', { class: 'trow' + (isCur(t, w) ? ' on' : '') },
+    no ? h('span', { class: 'today-no' + (sending && sentOf(t) ? ' sent' : '') }, sending && sentOf(t) ? '✓' : no) : null,
+    h('button', { type: 'button', role: 'option', class: 'trow-main', 'aria-selected': isCur(t, w) ? 'true' : 'false',
+      onclick: () => { src = w; show(t); },
+      ondblclick: () => { if (sending) { closeModal(); sendTemplate(t); } } }, h('span', { class: 'tname' }, t.title)),
+    addBtn(t, () => { if (src === 'today' && !today.has(t.id)) src = 'lib'; show(cur); }, w === 'today'));
   const paintList = () => {
+    const top = list.scrollTop;
     list.innerHTML = '';
     const q = search.value.trim();
-    shown = st.templates.filter((t) => !q || t.title.includes(q) || (t.folder || '').includes(q) || (t.content && (t.content.question || '').includes(q)));
+    const hits = st.templates.filter((t) => !q || t.title.includes(q) || (t.folder || '').includes(q) || (t.content && (t.content.question || '').includes(q)));
+    shown = treeOf(hits).flatMap((g) => (g.subs ? g.subs.flatMap((x) => x.items) : g.items));
     if (!st.templates.length) { list.appendChild(h('div', { class: 'empty' }, '보관함이 비어 있어요.')); return; }
-    if (!shown.length) { list.appendChild(h('div', { class: 'empty' }, '찾는 템플릿이 없어요.')); return; }
-    const ordered = [];
-    for (const [folder, items] of foldersOf(shown)) {
-      list.appendChild(h('div', { class: 'pick-folder' }, folder));
-      for (const t of items) {
-        ordered.push(t);
-        list.appendChild(h('button', {
-          type: 'button', role: 'option', class: 'list-item' + (cur && cur.id === t.id ? ' on' : ''),
-          'aria-selected': cur && cur.id === t.id ? 'true' : 'false', 'data-id': t.id,
-          onclick: () => show(t),
-          ondblclick: () => { if (sending) { closeModal(); sendTemplate(t); } },
-        }, h('span', { class: 'tname' }, t.title), h('span', { class: 'meta' }, KINDS[t.kind] || t.kind)));
-      }
+    const td = today.list();
+    if (td.length && !q) {
+      list.appendChild(h('div', { class: 'tv-sec' }, '오늘 수업'));
+      td.forEach((t, i) => list.appendChild(row(t, 'today', i + 1)));
+      list.appendChild(h('div', { class: 'tv-sec' }, '보관함'));
     }
-    shown = ordered;
+    if (!shown.length) { list.appendChild(h('div', { class: 'empty' }, '찾는 템플릿이 없어요.')); return; }
+    paintTree(list, hits, { open, all: !!q, repaint: paintList, row: (t) => row(t, 'lib') });
+    list.scrollTop = top;
   };
 
   const sendB = h('button', { type: 'button', class: 'btn primary', onclick: () => { if (cur) { closeModal(); sendTemplate(cur); } } }, '이 템플릿 보내기');
   const editB = h('button', { type: 'button', class: 'btn', onclick: () => cur && editTemplate(cur, sending ? (t) => sendTemplate(t) : null) }, '고치기');
-  const newB = h('button', { type: 'button', class: 'btn', onclick: () => editTemplate(null, sending ? (t) => sendTemplate(t) : null) }, '+ 새로 만들기');
   // 복사해서 숫자만 바꾸면 비슷한 문제를 금방 만들어요
   const copyB = h('button', { type: 'button', class: 'btn', onclick: () => cur && editTemplate(Object.assign({}, cur, { id: null, title: cur.title }), sending ? (t) => sendTemplate(t) : null) }, '복사해서 새로');
-  const quickB = h('button', { type: 'button', class: 'btn', onclick: () => openQuick(sending
-    ? { sb, openModal, closeModal, reload: loadHome, send: (t) => sendTemplate(t) }
-    : { sb, openModal, closeModal, reload: loadHome, onSaved: () => openViewer(null, { sending }) }) }, sending ? '⚡ 바로 내기' : '⚡ 빠른 만들기');
-  const buttons = sending ? [quickB, copyB, editB, sendB] : [quickB, newB, copyB, editB];
+  const todayB = h('button', { type: 'button', class: 'btn', onclick: () => { if (!cur) return; today.toggle(cur.id); if (!today.has(cur.id)) src = 'lib'; show(cur); } });
+  // 가끔 쓰는 것은 왼쪽에, 지금 할 일은 오른쪽에
+  const buttons = [editB, copyB, h('div', { class: 'spacer' }), todayB, ...(sending ? [sendB] : [])];
+  // 고른 것이 든 폴더는 펼쳐 둬요
+  const reveal = (t) => {
+    for (const g of treeOf(st.templates)) {
+      if (!g.subs) { if (g.items.includes(t)) open.add(g.folder); continue; }
+      const x = g.subs.find((y) => y.items.includes(t));
+      if (x) { open.add('g:' + g.name); open.add(x.folder); }
+    }
+  };
 
   function show(t) {
     cur = t;
     if (view) view.destroy();
     view = null;
     stage.innerHTML = '';
-    [...list.querySelectorAll('.list-item')].forEach((b) => {
-      const on = !!t && b.dataset.id === t.id;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-      if (on) b.scrollIntoView({ block: 'nearest' });
-    });
-    editB.disabled = !t; sendB.disabled = !t; copyB.disabled = !t;
-    const i = t ? shown.findIndex((x) => x.id === t.id) : -1;
-    prevB.disabled = i <= 0; nextB.disabled = i < 0 || i >= shown.length - 1;
+    if (t && src === 'lib') reveal(t);
+    paintList();
+    const onEl = list.querySelector('.trow.on');
+    if (onEl) onEl.scrollIntoView({ block: 'nearest' });
+    editB.disabled = !t; sendB.disabled = !t; copyB.disabled = !t; todayB.disabled = !t;
+    todayB.textContent = t && today.has(t.id) ? '오늘 수업에서 빼기' : '오늘 수업에 담기';
+    sendB.textContent = t && sending && sentOf(t) ? '한 번 더 보내기' : '이 템플릿 보내기';
+    const l = seq();
+    const i = t ? l.findIndex((x) => x.id === t.id) : -1;
+    prevB.disabled = i <= 0; nextB.disabled = i < 0 || i >= l.length - 1;
     if (!t) {
       stage.appendChild(h('div', { class: 'empty tv-empty' }, '왼쪽에서 템플릿을 고르면\n학생 화면 그대로 보여 드려요.'));
       capTitle.textContent = ''; capNote.textContent = '';
@@ -931,8 +1073,9 @@ function openViewer(startT, { sending = false } = {}) {
     capNote.textContent = `${KINDS[t.kind] || t.kind} · ${answerNote(t)}`;
   }
   function step(d) {
-    const i = cur ? shown.findIndex((x) => x.id === cur.id) : -1;
-    const n = shown[Math.max(0, Math.min(shown.length - 1, i + d))];
+    const l = seq();
+    const i = cur ? l.findIndex((x) => x.id === cur.id) : -1;
+    const n = l[Math.max(0, Math.min(l.length - 1, i + d))];
     if (n) show(n);
   }
   body.addEventListener('keydown', (e) => {
@@ -940,12 +1083,16 @@ function openViewer(startT, { sending = false } = {}) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   });
-  search.addEventListener('input', () => { paintList(); show(cur && shown.some((x) => x.id === cur.id) ? cur : shown[0] || null); });
+  search.addEventListener('input', () => { if (search.value.trim()) src = 'lib'; paintList(); show(cur && shown.some((x) => x.id === cur.id) ? cur : shown[0] || null); });
 
   openModal(sending ? '어떤 템플릿을 보낼까요?' : '템플릿 미리 보기', body, buttons, 'wide');
   paintList();
+  if (!cur) {   // 아직 안 보낸 오늘 수업부터, 없으면 보관함 첫 번째
+    cur = today.list().find((t) => !sending || !sentOf(t)) || null;
+    src = cur ? 'today' : 'lib';
+  }
+  if (src === 'today' && cur && !today.has(cur.id)) src = 'lib';
   show(cur || shown[0] || null);
-  if (!sending && cur) setTimeout(() => list.querySelector('.list-item.on') && list.querySelector('.list-item.on').focus(), 40);
 }
 
 // =====================================================================
@@ -1213,6 +1360,7 @@ function showLobby(on) {
   $('#board').hidden = on;
   $('#btn-lobby').textContent = on ? (st.assignment ? '답안 보기' : '입장 QR') : '입장 QR';
   $('#btn-lobby').disabled = on && !st.assignment;
+  paintTodayBar();
 }
 $('#btn-lobby').addEventListener('click', () => {
   showLobby($('#lobby').hidden);
@@ -1275,7 +1423,7 @@ async function sendTemplate(t) {
 async function loadSessionAssignments() {
   const sid = st.session.id;
   const [{ data: asgs }, { data: subs }] = await Promise.all([
-    sb.from('assignments').select('id, title, kind, accepting, sent_at, closed_at').eq('session_id', sid).order('sent_at'),
+    sb.from('assignments').select('id, template_id, title, kind, accepting, sent_at, closed_at').eq('session_id', sid).order('sent_at'),
     sb.from('submissions').select('assignment_id, student_id').eq('session_id', sid),
   ]);
   st.asgList = asgs || [];

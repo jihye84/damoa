@@ -6,9 +6,9 @@
 //   사진: 우리 가족      → 사진 올리기
 //   공룡 사진            → 공룡과 사진 찍기
 //   그 밖의 글           → 빈 답지
-import { h, $, toast, errMsg, KINDS } from './common.js?v=202612221955';
-import { cleanUrl } from './w/link.js?v=202612221955';
-import { renderSheet, WIDGETS } from './sheet.js?v=202612221955';
+import { h, $, toast, errMsg, KINDS } from './common.js?v=202612222003';
+import { cleanUrl } from './w/link.js?v=202612222003';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612222003';
 
 const eunOf = (t) => { const ch = String(t).trim().slice(-1); if (/[0-9]/.test(ch)) return '013678'.includes(ch) ? '은' : '는'; const k = ch.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 && k % 28 ? '은' : '는'; };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -121,7 +121,7 @@ export function parseLine(raw) {
 }
 
 export function openQuick(ctx) {
-  const { sb, openModal, closeModal, reload, onSaved, send } = ctx;   // send: 수업 중이면 만들자마자 보내요
+  const { sb, openModal, closeModal, reload, onSaved, send, addToday } = ctx;   // send: 수업 중이면 만들자마자 보내요
   const ta = h('textarea', { class: 'textarea quick-in', id: 'qk-in', rows: '8',
     placeholder: '한 줄에 하나씩 써요. 예)\n오늘의 노래 https://youtu.be/…\n8 + 5\n27 + 35\n3:30\n3/4\n7 = 3 + 4\n57\n가장 큰 동물은? 개미, 고양이, *코끼리, 토끼\n친구와 다툰 적이 있나요?' });
   const d = new Date();
@@ -176,6 +176,7 @@ export function openQuick(ctx) {
     if (!rows.length) list.appendChild(h('div', { class: 'empty' }, '왼쪽에 문제를 써 보세요.'));
     const n = rows.filter((r) => r.cands.length).length;
     go.disabled = !n;
+    if (goToday) goToday.disabled = !n;
     go.textContent = n ? `${goLabel} (${n}개)` : goLabel;
     if (sel >= rows.length) sel = Math.max(0, rows.length - 1);
   }
@@ -190,15 +191,19 @@ export function openQuick(ctx) {
       show(Math.max(0, Math.min(rows.length - 1, realIdx)));
     }, 200);
   });
-  go.addEventListener('click', async () => {
+  // 홈에서: 만들자마자 오늘 수업에 순서대로 담기
+  const goToday = addToday ? h('button', { type: 'button', class: 'btn', onclick: () => save(true) }, '만들어서 오늘 수업에 담기') : null;
+  go.addEventListener('click', () => save(false));
+  async function save(toToday) {
     const make = rows.filter((r) => r.cands.length).map((r) => {
       const c = r.cands[r.pick];
       return { title: c.title, kind: c.kind, content: c.content, answer_key: c.answer_key, folder: folder.value.trim() || null };
     });
     if (!make.length) return;
     go.disabled = true;
+    if (goToday) goToday.disabled = true;
     const res = await sb.from('templates').insert(make).select();
-    if (res.error) { toast(errMsg(res.error)); go.disabled = false; return; }
+    if (res.error) { toast(errMsg(res.error)); go.disabled = false; if (goToday) goToday.disabled = false; return; }
     closeModal();
     if (send) {
       // 아이들은 새로 온 장부터 풀어요 → 첫 줄을 맨 나중에 보내야 첫 줄부터 풀어요
@@ -210,12 +215,13 @@ export function openQuick(ctx) {
     }
     toast(`${make.length}개를 만들었어요`);
     await reload();
+    if (toToday) addToday(res.data || []);
     if (onSaved) onSaved(res.data || []);
-  });
+  }
   // Ctrl+Enter (또는 ⌘+Enter)로 바로
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !go.disabled) { e.preventDefault(); go.click(); } });
   if (send) help.appendChild(h('span', null, '여러 줄이면 여러 장을 보내요. 아이들은 첫 줄 문제부터 풀어요. Ctrl + Enter로 바로 보내요.'));
-  openModal(send ? '바로 내기 · 써서 바로 보내요' : '빠른 만들기', body, [go], 'wide');
+  openModal(send ? '바로 내기 · 써서 바로 보내요' : '빠른 만들기', body, goToday ? [goToday, go] : [go], 'wide');
   paint();
   setTimeout(() => ta.focus(), 50);
 }

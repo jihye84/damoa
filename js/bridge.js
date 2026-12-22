@@ -1,8 +1,8 @@
 // 다리: 같은 주소에 있는 다른 웹앱(공룡 AR)이 다모아에 바로 답을 내게 해 줘요
 //  · 다모아에서 이름을 고르고 들어온 태블릿에서만 돼요 (입장 정보를 그대로 이어받아요)
 //  · 쓰는 곳: jihye84/dino 의 index.html — 여기 함수 이름을 바꾸면 그쪽도 함께 고쳐요
-import { makeClient, errMsg } from './common.js?v=202612221955';
-import { setupPhotos, shrink, uploadPhoto, removePhotos, dinoMax, droppedOf } from './photos.js?v=202612221955';
+import { makeClient, errMsg } from './common.js?v=202612222003';
+import { setupPhotos, shrink, uploadPhoto, removePhotos, dinoMax, droppedOf } from './photos.js?v=202612222003';
 
 export { errMsg };
 const HOME = new URL('../join.html', import.meta.url).href;

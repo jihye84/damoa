@@ -243,3 +243,6 @@ body.kid { background: var(--kid-bg); }
   .work-bar .mode { height: 34px; font-size: 14px; padding: 0 12px; }
   .work-bar .sent-badge, .work-bar .pile { font-size: 13px; padding: 5px 10px; }
 }
+
+/* 사진 올리기: 펜 도구가 필요 없어서 왼쪽 줄을 통째로 숨겨요 */
+.is-photo .tools { display: none; }

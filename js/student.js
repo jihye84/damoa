@@ -1,12 +1,14 @@
 // 다모아 학생 태블릿
-import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202611101540';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202611101540';
-import { renderSheet, WIDGETS } from './sheet.js?v=202611101540';
+import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221550';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221550';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612221550';
+import { setupPhotos } from './photos.js?v=202612221550';
 
 const sb = makeClient('student');
 // 창을 닫는 순간에도 보낼 수 있게 로그인 표를 미리 들고 있어요
 sb.auth.onAuthStateChange((_e, s) => { st.token = s ? s.access_token : null; });
 const CLAIM_KEY = 'damoa-claim';
+setupPhotos(sb, () => st.claim);
 const NAME_COLORS = ['#FFE3C2', '#D6F0E0', '#DCE8FF', '#FBE0EA', '#EDE3FF', '#FFF1B8'];
 
 const st = {
@@ -640,6 +642,7 @@ function applyTool() {
   $('#v-work').classList.toggle('is-map', st.sheet.kind === 'map');
   $('#v-work').classList.toggle('is-song', st.sheet.kind === 'song');
   $('#v-work').classList.toggle('is-shapes', st.sheet.kind === 'shapes' || !!WIDGETS[st.sheet.kind]);
+  $('#v-work').classList.toggle('is-photo', st.sheet.kind === 'photo');
   const wdg = WIDGETS[st.sheet.kind];
   if (wdg) { const ca = st.asgs.get(st.assignmentId); $('#foot-help').textContent = wdg.help((ca && ca.content) || {}); }
   else if (st.sheet.kind === 'shapes') $('#foot-help').textContent = '모양을 눌러 놓고, 끌어서 옮기고, 네모 손잡이로 크기를 바꿔요';
@@ -736,6 +739,8 @@ $('#undo').addEventListener('click', () => { if (st.sheet) st.sheet.undo(); });
 // ---------------- 전송 ----------------
 $('#send').addEventListener('click', async () => {
   if (!st.sheet || !st.assignment || st.sending) return;
+  const busy = st.sheet.song && st.sheet.song.busy && st.sheet.song.busy();
+  if (busy) { toast(busy); return; }
   if (!st.sheet.hasWork()) { toast('아직 아무것도 안 했어요'); return; }
   st.sending = true;
   $('#send').disabled = true;

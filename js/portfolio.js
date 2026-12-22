@@ -2,8 +2,9 @@
 // 반을 고르고 학생을 누르면, 그 학생이 낸 것이 날짜순으로 나와요. 도장·한마디·자동 채점도 함께.
 // ★ 대표작을 달고, 학생 한 명 또는 반 전체를 A4로 인쇄(PDF 저장)할 수 있어요.
 
-import { h, $, toast, errMsg, KINDS, stampOf } from './common.js?v=202611101540';
-import { renderSheet, gradeAny } from './sheet.js?v=202611101540';
+import { h, $, toast, errMsg, KINDS, stampOf } from './common.js?v=202612221550';
+import { renderSheet, gradeAny } from './sheet.js?v=202612221550';
+import { removePhotos, photosReady } from './photos.js?v=202612221550';
 
 const PAGE = 500;
 const CHUNK = 80;
@@ -297,6 +298,8 @@ export function initPortfolio(ctx) {
       go.textContent = '지우는 중…';
       const ids = list.map((x) => x.id);
       try {
+        // 올린 사진 파일도 함께 지워요
+        await removePhotos(list.flatMap((x) => (x.answer && x.answer.photos) || []));
         for (let i = 0; i < ids.length; i += CHUNK) {
           const { error } = await sb.from('submissions').delete().in('id', ids.slice(i, i + CHUNK));
           if (error) throw error;
@@ -376,6 +379,7 @@ export function initPortfolio(ctx) {
       if (i % 20 === 19) await new Promise((r) => setTimeout(r, 0));
     }
     await new Promise((r) => setTimeout(r, 600));
+    await photosReady(root);
     $('#ov-loading').hidden = true;
     document.body.classList.add('printing');
     const done = () => {

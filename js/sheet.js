@@ -1,10 +1,10 @@
 // 템플릿 한 장을 그려요. 학생 태블릿(풀기)과 선생님 화면(보기)이 같은 코드를 써서 똑같이 보여요.
 // 모든 템플릿 = 바탕(문제) + 입력 부품(선택지·글쓰기 칸) + 맨 위 필기 층
-import { h } from './common.js?v=202611101540';
-import { Ink } from './ink.js?v=202611101540';
-import { renderShapes, gradeShapes } from './shapes.js?v=202611101540';
-import { WIDGETS } from './w/index.js?v=202611101540';
-import { renderSong } from './song.js?v=202611101540';
+import { h } from './common.js?v=202612221550';
+import { Ink } from './ink.js?v=202612221550';
+import { renderShapes, gradeShapes } from './shapes.js?v=202612221550';
+import { WIDGETS } from './w/index.js?v=202612221550';
+import { renderSong } from './song.js?v=202612221550';
 
 const MARKS = ['①', '②', '③', '④'];
 
@@ -162,7 +162,7 @@ export function renderSheet(host, content, opt = {}) {
   } else if (content.kind === 'shapes') {
     song = renderShapes(sheet, content, { interactive, answer: opt.answer, onChange: changed });
   } else if (WIDGETS[content.kind]) {
-    song = Object.assign({ stop() {}, destroy() {} }, WIDGETS[content.kind].render(sheet, content, { interactive, answer: opt.answer, onChange: changed }));
+    song = Object.assign({ stop() {}, destroy() {} }, WIDGETS[content.kind].render(sheet, content, { interactive, answer: opt.answer, onChange: changed, compact: !!opt.compact }));
   } else if (content.kind === 'song') {
     song = renderSong(sheet, content, {
       interactive, answer: opt.answer, onChange: changed, compact: !!opt.compact,

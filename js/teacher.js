@@ -1,13 +1,13 @@
 // 다모아 선생님 PC
-import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221616';
-import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221616';
-import { setupPhotos } from './photos.js?v=202612221616';
-import { cleanUrl } from './w/link.js?v=202612221616';
-import { cleanKey, syncText } from './w/index.js?v=202612221616';
-import { openQuick } from './quick.js?v=202612221616';
-import { initPortfolio } from './portfolio.js?v=202612221616';
-import { openLibrary } from './library.js?v=202612221616';
-import { qrcode } from '../vendor/qrcode.mjs?v=202612221616';
+import { makeClient, h, $, toast, errMsg, STAMPS, stampOf, stampEl, KINDS, MAPS, joinUrl, who } from './common.js?v=202612221850';
+import { renderSheet, isCorrect, gradeMap, gradeShapes, gradeAny, loadMap, WIDGETS } from './sheet.js?v=202612221850';
+import { setupPhotos } from './photos.js?v=202612221850';
+import { cleanUrl } from './w/link.js?v=202612221850';
+import { cleanKey, syncText } from './w/index.js?v=202612221850';
+import { openQuick } from './quick.js?v=202612221850';
+import { initPortfolio } from './portfolio.js?v=202612221850';
+import { openLibrary } from './library.js?v=202612221850';
+import { qrcode } from '../vendor/qrcode.mjs?v=202612221850';
 
 const sb = makeClient('teacher');
 setupPhotos(sb);
@@ -418,17 +418,19 @@ function editTemplate(t, afterSave) {
     shapes: ['모양 그림판', '○△□로 그림 꾸미기'],
     link: ['링크', '사이트 · 유튜브 보내기'],
     photo: ['사진 올리기', '태블릿 · 휴대폰 사진 보내기'],
+    dino: ['공룡과 사진 찍기', 'AR 공룡과 셀카 찍어 보내기'],
     tool: ['수학 도구', '시계 · 수 모형 · 세로셈 · 수직선 · 분수 · 그래프 · 점판'],
   }).map(([k, [name, desc]]) => h('button', {
     type: 'button', class: 'kind-pick' + (k === 'tool' ? ' wide' : ''), 'aria-pressed': 'false',
     onclick: () => { kind = k === 'tool' ? toolSel.value : k; paintKinds(); paintTool(); lastSnap = null; syncWords(); schedule(); },
   }, h('b', null, name), h('span', null, desc)));
-  const kindKeys = ['choice4', 'blank', 'essay', 'map', 'song', 'shapes', 'link', 'photo', 'tool'];
-  const pickOf = (kd) => (kd === 'link' || kd === 'photo' ? kd : WIDGETS[kd] ? 'tool' : kd);
+  const kindKeys = ['choice4', 'blank', 'essay', 'map', 'song', 'shapes', 'link', 'photo', 'dino', 'tool'];
+  const alone = (kd) => kd === 'link' || kd === 'photo' || kd === 'dino';   // 수학 도구가 아닌 것
+  const pickOf = (kd) => (alone(kd) ? kd : WIDGETS[kd] ? 'tool' : kd);
 
   // 수학 도구: 고른 도구의 칸을 그때그때 만들어요
   const toolSel = h('select', { class: 'input', id: 'tp-tool' },
-    ...Object.entries(WIDGETS).filter(([id]) => id !== 'link' && id !== 'photo').map(([id, w]) => h('option', { value: id, selected: kind === id }, `${w.name} · ${w.desc}`)));
+    ...Object.entries(WIDGETS).filter(([id]) => !alone(id)).map(([id, w]) => h('option', { value: id, selected: kind === id }, `${w.name} · ${w.desc}`)));
   const toolFields = h('div', { class: 'col', style: { gap: '10px' } });
   const toolPick = h('div', { class: 'field' }, h('label', { for: 'tp-tool' }, '도구'), toolSel);
   const toolBox = h('div', { class: 'col', style: { gap: '10px' } }, toolPick, toolFields);
@@ -473,7 +475,7 @@ function editTemplate(t, afterSave) {
       const g2 = h('div', { class: 'tool-form' });
       for (const f of keyShown) add(f, 'k', g2);
       toolFields.append(h('div', { class: 'side-h', style: { margin: '4px 0 0' } }, '자동 채점'), g2);
-    } else if (kind !== 'photo') {
+    } else if (kind !== 'photo' && kind !== 'dino') {
       toolFields.appendChild(h('p', { class: 'muted small-note', style: { margin: 0 } }, '정답은 위의 내용으로 자동으로 채점해요.'));
     }
     toolFields.appendChild(h('p', { class: 'muted small-note', style: { margin: 0 } }, '문제 칸을 비워 두면 알맞은 문제 글을 자동으로 넣어요.'));
@@ -683,7 +685,7 @@ function editTemplate(t, afterSave) {
   function paintKinds() {
     kinds.forEach((b, i) => b.setAttribute('aria-pressed', kindKeys[i] === pickOf(kind) ? 'true' : 'false'));
     toolBox.hidden = !WIDGETS[kind];
-    toolPick.hidden = kind === 'link' || kind === 'photo';
+    toolPick.hidden = alone(kind);
     shapesBox.hidden = kind !== 'shapes';
     optBox.hidden = kind !== 'choice4';
     mapBox.hidden = kind !== 'map';

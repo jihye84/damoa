@@ -1,8 +1,8 @@
 // 다모아 학생 태블릿
-import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221616';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221616';
-import { renderSheet, WIDGETS } from './sheet.js?v=202612221616';
-import { setupPhotos } from './photos.js?v=202612221616';
+import { makeClient, h, $, toast, errMsg, stampEl, makeNickname } from './common.js?v=202612221850';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221850';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612221850';
+import { setupPhotos } from './photos.js?v=202612221850';
 
 const sb = makeClient('student');
 // 창을 닫는 순간에도 보낼 수 있게 로그인 표를 미리 들고 있어요
@@ -526,6 +526,7 @@ function openSheet(aid) {
   let saveT = null;
   st.sheet = renderSheet($('#sheet-host'), a.content || {}, {
     interactive: true,
+    aid,
     answer,
     getFill: () => ({ color: tool.color, erase: tool.kind === 'eraser' }),
     onChange: () => {
@@ -646,7 +647,9 @@ function applyTool() {
   $('#v-work').classList.toggle('is-map', st.sheet.kind === 'map');
   $('#v-work').classList.toggle('is-song', st.sheet.kind === 'song');
   $('#v-work').classList.toggle('is-shapes', st.sheet.kind === 'shapes' || !!WIDGETS[st.sheet.kind]);
-  $('#v-work').classList.toggle('is-photo', st.sheet.kind === 'photo');
+  $('#v-work').classList.toggle('is-photo', st.sheet.kind === 'photo' || st.sheet.kind === 'dino');
+  // 공룡 사진은 공룡 앱에서 바로 내요. 낸 사진을 다시 볼 때만 전송 단추가 있어요
+  $('#send').hidden = st.sheet.kind === 'dino' && !st.sheet.hasWork();
   const wdg = WIDGETS[st.sheet.kind];
   if (wdg) { const ca = st.asgs.get(st.assignmentId); $('#foot-help').textContent = wdg.help((ca && ca.content) || {}); }
   else if (st.sheet.kind === 'shapes') $('#foot-help').textContent = '모양을 눌러 놓고, 끌어서 옮기고, 네모 손잡이로 크기를 바꿔요';

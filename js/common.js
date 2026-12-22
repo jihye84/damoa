@@ -1,5 +1,5 @@
-import { createClient } from '../vendor/supabase.js?v=202612221616';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221616';
+import { createClient } from '../vendor/supabase.js?v=202612221850';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612221850';
 
 // 선생님 PC와 학생 태블릿의 로그인을 따로 보관 (같은 기기에서 둘 다 열어도 섞이지 않게)
 export function makeClient(role) {
@@ -119,6 +119,7 @@ export const KINDS = {
   geoboard: '점판',
   link: '링크',
   photo: '사진 올리기',
+  dino: '공룡과 사진 찍기',
 };
 
 // 백지도 (maps/<id>.json)

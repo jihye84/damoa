@@ -4,10 +4,11 @@
 //   7 = 3 + 4          → 십 배열판 가르기          57                     → 수 모형 (20까지는 십 배열판)
 //   사과는? 배, *사과, 귤, 감 → 4지선다 (* 가 정답)  물음표로 끝나는 글       → 서술형
 //   사진: 우리 가족      → 사진 올리기
+//   공룡 사진            → 공룡과 사진 찍기
 //   그 밖의 글           → 빈 답지
-import { h, $, toast, errMsg, KINDS } from './common.js?v=202612221616';
-import { cleanUrl } from './w/link.js?v=202612221616';
-import { renderSheet, WIDGETS } from './sheet.js?v=202612221616';
+import { h, $, toast, errMsg, KINDS } from './common.js?v=202612221850';
+import { cleanUrl } from './w/link.js?v=202612221850';
+import { renderSheet, WIDGETS } from './sheet.js?v=202612221850';
 
 const eunOf = (t) => { const ch = String(t).trim().slice(-1); if (/[0-9]/.test(ch)) return '013678'.includes(ch) ? '은' : '는'; const k = ch.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 && k % 28 ? '은' : '는'; };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -51,6 +52,12 @@ export function parseLine(raw) {
   // 사진: 우리 가족 사진을 올려요
   if ((m = raw.trim().match(/^사진\s*[:：]\s*(.*)$/))) {
     const x = tool('photo', {});
+    if (m[1]) { x.content.question = m[1]; x.title = m[1].slice(0, 30); }
+    return [x];
+  }
+  // 공룡: 공룡과 사진을 찍어요 (그냥 "공룡 사진"이라고만 써도 돼요)
+  if ((m = raw.trim().match(/^공룡(?:\s*사진)?\s*(?:[:：]\s*(.*))?$/))) {
+    const x = tool('dino', {});
     if (m[1]) { x.content.question = m[1]; x.title = m[1].slice(0, 30); }
     return [x];
   }
@@ -123,7 +130,7 @@ export function openQuick(ctx) {
   const stage = h('div', { class: 'tv-stage' });
   const help = h('div', { class: 'quick-help muted' },
     h('b', null, '이렇게 쓰면 알아서 만들어요'),
-    h('span', null, '사이트 주소 → 링크 (유튜브·구글 문서는 화면 안에서) · 8 + 5 → 4지선다 (보기 자동) · 27 + 35, 23 × 4 → 세로셈 · 3:30 → 모형 시계 · 3/4 → 분수 색칠판 · 7 = 3 + 4 → 가르기 · 57 → 수 모형 · "질문? 보기, *정답, 보기, 보기" → 4지선다 · 사진: 우리 가족 → 사진 올리기 · 물음표로 끝나는 글 → 서술형 · 그 밖의 글 → 빈 답지'));
+    h('span', null, '사이트 주소 → 링크 (유튜브·구글 문서는 화면 안에서) · 8 + 5 → 4지선다 (보기 자동) · 27 + 35, 23 × 4 → 세로셈 · 3:30 → 모형 시계 · 3/4 → 분수 색칠판 · 7 = 3 + 4 → 가르기 · 57 → 수 모형 · "질문? 보기, *정답, 보기, 보기" → 4지선다 · 사진: 우리 가족 → 사진 올리기 · 공룡 사진 → 공룡과 사진 찍기 · 물음표로 끝나는 글 → 서술형 · 그 밖의 글 → 빈 답지'));
   let rows = [];   // { line, cands, pick }
   let sel = 0;
   let pv = null;

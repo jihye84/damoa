@@ -284,6 +284,10 @@ body.kid { background: var(--kid-bg); }
   .is-photo .ph-icon svg { width: clamp(64px, 14cqw, 120px); height: clamp(64px, 14cqw, 120px); }
   .is-photo .ph-n, .is-photo .ph-msg { font-size: clamp(17px, 3cqw, 26px); }
   .is-photo .wg-photo[data-n="2"] { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr); }
+  .is-photo .wg-dino[data-n="2"] { grid-template: minmax(0, 3fr) minmax(0, 1fr) / minmax(0, 1fr); }
+  .is-photo .dn-pic { width: 46cqw; height: 46cqw; }
+  .is-photo .wg-dino[data-n="2"] .dn-pic { display: none; }
+  .is-photo .wg-dino[data-n="2"] .ph-add b { font-size: clamp(24px, 5cqw, 44px); }
 
   .screen.garden { padding: 18px clamp(14px, 4vw, 36px); }
   .garden-title { font-size: clamp(28px, 7.4vw, 60px); word-break: keep-all; }

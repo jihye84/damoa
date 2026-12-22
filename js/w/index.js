@@ -1,16 +1,17 @@
 // 수학 도구 템플릿 모음 (종류 이름 → 부품)
-import { clock } from './clock.js?v=202612221616';
-import { tens } from './tens.js?v=202612221616';
-import { vmath } from './vmath.js?v=202612221616';
-import { numline } from './numline.js?v=202612221616';
-import { fraction } from './fraction.js?v=202612221616';
-import { bargraph } from './bargraph.js?v=202612221616';
-import { geoboard } from './geoboard.js?v=202612221616';
-import { eul } from './base.js?v=202612221616';
-import { link } from './link.js?v=202612221616';
-import { photo } from './photo.js?v=202612221616';
+import { clock } from './clock.js?v=202612221850';
+import { tens } from './tens.js?v=202612221850';
+import { vmath } from './vmath.js?v=202612221850';
+import { numline } from './numline.js?v=202612221850';
+import { fraction } from './fraction.js?v=202612221850';
+import { bargraph } from './bargraph.js?v=202612221850';
+import { geoboard } from './geoboard.js?v=202612221850';
+import { eul } from './base.js?v=202612221850';
+import { link } from './link.js?v=202612221850';
+import { photo } from './photo.js?v=202612221850';
+import { dino } from './dino.js?v=202612221850';
 
-export const WIDGETS = { clock, tens, vmath, numline, fraction, bargraph, geoboard, link, photo };
+export const WIDGETS = { clock, tens, vmath, numline, fraction, bargraph, geoboard, link, photo, dino };
 
 // 편집기 칸 값 → 템플릿 내용 / 정답
 export function cleanKey(w, raw) {

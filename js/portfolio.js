@@ -2,10 +2,10 @@
 // 반을 고르고 학생을 누르면, 그 학생이 낸 것이 날짜순으로 나와요. 도장·한마디·자동 채점도 함께.
 // ★ 대표작을 달고, 학생 한 명 또는 반 전체를 A4로 인쇄(PDF 저장)할 수 있어요.
 
-import { h, $, toast, errMsg, KINDS, stampOf } from './common.js?v=202612221945';
-import { renderSheet, gradeAny } from './sheet.js?v=202612221945';
-import { photosOf, fileList, downloadPhotos, ymd } from './photozip.js?v=202612221945';
-import { removePhotos, photosReady } from './photos.js?v=202612221945';
+import { h, $, toast, errMsg, KINDS, stampOf } from './common.js?v=202612221955';
+import { renderSheet, gradeAny } from './sheet.js?v=202612221955';
+import { photosOf, fileList, downloadPhotos, ymd } from './photozip.js?v=202612221955';
+import { removePhotos, photosReady } from './photos.js?v=202612221955';
 
 const PAGE = 500;
 const CHUNK = 80;
@@ -38,7 +38,7 @@ export function initPortfolio(ctx) {
   this_sb = sb;
   const P = {
     classId: null, students: [], sessions: new Map(), asgs: new Map(), keys: new Map(),
-    subs: [], fbs: new Map(), stars: new Set(), studentId: null,
+    subs: [], guests: [], guestSubs: [], fbs: new Map(), stars: new Set(), studentId: null,
     period: 'all', kind: 'all', starOnly: false, loadedFor: null,
   };
   let io = null;
@@ -81,11 +81,14 @@ export function initPortfolio(ctx) {
     $('#port-cards').innerHTML = '';
     $('#port-cards').appendChild(h('div', { class: 'empty' }, '불러오는 중…'));
     try {
-      const [students, sessions] = await Promise.all([
+      const [students, sessions, guests] = await Promise.all([
         fetchAll(() => sb.from('students').select('*').eq('class_id', P.classId).eq('active', true).order('number')),
         fetchAll(() => sb.from('sessions').select('id, title, created_at').eq('class_id', P.classId)),
+        // 이름을 쓰고 들어온 학생은 명렬표에 안 보이게 active = false로 들어 있어요
+        fetchAll(() => sb.from('students').select('*').eq('class_id', P.classId).not('guest_session', 'is', null).order('created_at')).catch(() => []),
       ]);
       P.students = students.filter((s) => s.number > 0 && !s.guest_session).sort((a, b) => a.number - b.number);
+      P.guests = guests;   // 이름을 쓰고 들어온 학생: 사진 내려받기에만 써요
       P.sessions = new Map(sessions.map((s) => [s.id, s]));
       const sids = sessions.map((s) => s.id);
       const asgs = await fetchIn('assignments', 'id, session_id, title, kind, content, sent_at', 'session_id', sids);
@@ -98,6 +101,8 @@ export function initPortfolio(ctx) {
       P.keys = new Map(keys.map((k) => [k.assignment_id, k.answer_key]));
       const ids = new Set(P.students.map((s) => s.id));
       P.subs = subs.filter((s) => ids.has(s.student_id) && P.asgs.has(s.assignment_id));
+      const gids = new Set(P.guests.map((s) => s.id));
+      P.guestSubs = subs.filter((s) => gids.has(s.student_id) && P.asgs.has(s.assignment_id) && photosOf(s).length);
       const subIds = P.subs.map((s) => s.id);
       const [fbs, stars] = await Promise.all([
         fetchIn('feedback', 'submission_id, stamp, comment', 'submission_id', subIds),
@@ -130,9 +135,12 @@ export function initPortfolio(ctx) {
     return null;
   }
   function itemsOf(studentId, opt = {}) {
+    return passed(P.subs.filter((s) => s.student_id === studentId), opt);
+  }
+  // 지금 고른 기간·종류·대표작만
+  function passed(list, opt = {}) {
     const r = periodRange(P.period);
-    return P.subs
-      .filter((s) => s.student_id === studentId)
+    return list
       .filter((s) => !r || (new Date(s.updated_at) >= r[0] && new Date(s.updated_at) < r[1]))
       .filter((s) => P.kind === 'all' || P.asgs.get(s.assignment_id).kind === P.kind)
       .filter((s) => !(opt.starOnly ?? P.starOnly) || P.stars.has(s.id))
@@ -176,6 +184,8 @@ export function initPortfolio(ctx) {
   // ------------------------------------------------ 사진 내려받기 (지금 고른 기간·종류·대표작만, 활동마다 폴더 하나)
   function classPhotos() {
     const subs = P.students.flatMap((s) => itemsOf(s.id).filter((x) => photosOf(x).length).map((sub) => ({ student: s, sub })));
+    const guest = new Map(P.guests.map((s) => [s.id, s]));
+    for (const sub of passed(P.guestSubs)) subs.push({ student: guest.get(sub.student_id), sub });
     // 날짜와 이름이 같은 활동이 둘이면 폴더 이름에 번호를 붙여요
     const names = new Map(), used = new Set();
     for (const a of [...P.asgs.values()].sort((x, y) => new Date(x.sent_at) - new Date(y.sent_at))) {

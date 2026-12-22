@@ -1,8 +1,8 @@
 // 학생들이 낸 사진을 한꺼번에 내려받기 (zip 한 개)
 //  · 파일 이름은 "03번_다겸.jpg", 여러 장이면 "03번_다겸_1.jpg"처럼 번호순으로 늘어서요
 //  · 사진은 이미 줄여진 JPEG라서 더 누르지 않고 그대로 담아요 (바깥 라이브러리 없이)
-import { toast } from './common.js?v=202612221945';
-import { photoUrl } from './photos.js?v=202612221945';
+import { toast } from './common.js?v=202612221955';
+import { photoUrl } from './photos.js?v=202612221955';
 
 export const photosOf = (sub) => (sub && sub.answer && Array.isArray(sub.answer.photos) ? sub.answer.photos : []);
 // 윈도우에서 파일 이름에 못 쓰는 글자는 빼요
